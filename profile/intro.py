@@ -5,7 +5,6 @@ from svg import (
     LIME,
     MILK,
     SOFT,
-    animate,
     arrow,
     card,
     dot,
@@ -42,7 +41,7 @@ def landscape():
             opacity=0.7,
         )
     sky += path("M532 448Q660 383 750 347T930 335V460H532Z", "#181328")
-    sky += animate(flower(827, 358, 116), "pop", 100)
+    sky += flower(827, 358, 116)
     sky += spark(827, 358, 40) + spark(521, 136, 25) + spark(546, 113, 9, LIME)
     sky += spark(842, 146, 22, MILK) + spark(652, 380, 15, LIME)
     return sky

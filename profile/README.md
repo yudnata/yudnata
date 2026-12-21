@@ -2,7 +2,7 @@
 
 [View the profile](https://github.com/yudnata) · [Refresh the cards](https://github.com/yudnata/yudnata/actions/workflows/profile.yml)
 
-Edit [content.py](content.py) for links, projects, work and education. The [banner](intro.py), [project illustrations](portfolio.py) and [compact layouts](compact.py) are drawn in SVG. GitHub selects the compact version on screens up to 740 pixels wide. Each image has a text alternative and a separate link.
+Edit [content.py](content.py) for links, work and education. The [banner](intro.py), [experience and skills](portfolio.py) and [compact layouts](compact.py) are drawn as static SVGs. The charts share one image where they point to the same link. GitHub selects the compact version on screens up to 740 pixels wide. Each image has a text alternative and a separate link.
 
 [GitHub Actions](../.github/workflows/profile.yml) rebuilds the profile daily, on manual runs and after changes to the generator on main. The workflow uses the repository’s built-in token. It commits only changes to the generated [README](../README.md) and [cards](cards/).
 

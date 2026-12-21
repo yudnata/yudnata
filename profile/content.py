@@ -2,7 +2,6 @@
 
 SITE = "https://yudnata.tech"
 LINKEDIN = "https://www.linkedin.com/in/yudnata"
-PAPER = "https://doi.org/10.1109/ICoDSA71861.2026.11754760"
 NAME = "Gede Yudhi Adinata Putra Kurniawan"
 INTRO = (
     f"{NAME} (@yudnata), Full-Stack & Mobile Developer in Denpasar, Bali. "
@@ -53,52 +52,6 @@ STUDY = [
         "React & Backend Cohort",
         "I built web apps with React and Node.js",
         "in a course by Dicoding and Accenture.",
-    ),
-]
-
-# repository, name, description, stack, illustration
-PROJECTS = [
-    (
-        "notvas",
-        "Notvas",
-        ("Sketch, take notes and track", "tasks offline on Windows."),
-        "Rust / egui",
-        "notes",
-    ),
-    (
-        "smart-campus-assistant",
-        "Smart Campus Assistant",
-        ("Ask a question by voice and", "check the source document."),
-        "Flutter / FastAPI",
-        "chat",
-    ),
-    (
-        "geographical-system-project",
-        "GIS Budaya Bali",
-        ("Map heritage sites in Bali", "and suggest new places."),
-        "Vue / Go / PostGIS",
-        "map",
-    ),
-    (
-        "yudrive-frontend",
-        "Yudrive",
-        ("Browse private photos and", "videos by date or album."),
-        "Vue / Node.js / R2",
-        "album",
-    ),
-    (
-        "imersif-globe-3d",
-        "Earth3D",
-        ("Spin a 3D globe and explore", "the Earth in your browser."),
-        "React / Three.js",
-        "earth",
-    ),
-    (
-        "LetMeCook",
-        "LetMeCook",
-        ("Find and save recipes in a", "native Android app."),
-        "Kotlin / Firebase",
-        "food",
     ),
 ]
 

@@ -1,10 +1,10 @@
 """Small SVG helpers. Outline display type so cards work as standalone images."""
 
-from functools import cache
 from html import escape
 from pathlib import Path
 
 from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 
 BASE = Path(__file__).parent
@@ -16,30 +16,31 @@ CMAP = FONT.getBestCmap()
 EM = FONT["head"].unitsPerEm
 
 
-@cache
-def glyph(char):
-    shape = GLYPHS[CMAP.get(ord(char), "question")]
-    pen = SVGPathPen(GLYPHS)
-    shape.draw(pen)
-    return pen.getCommands(), shape.width
-
-
-def title(x, y, value, size, color=INK, limit=None, tracking=-0.002, align="start"):
-    paths, advance = [], 0.0
-    for char in str(value):
-        path, width = glyph(char)
-        if path:
-            paths.append(f'<path transform="translate({round(advance)})" d="{path}"/>')
-        advance += width + tracking * EM
-    width = max(1, advance - tracking * EM)
-    scale = min(size / EM, limit / width) if limit else size / EM
+def title(x, y, value, size, color=INK, limit=None, tracking=-0.002, align="start", *, native=False):
+    shapes = [GLYPHS[CMAP.get(ord(c), "question")] for c in str(value)]
+    advance = sum(shape.width for shape in shapes) + tracking * EM * (len(shapes) - 1)
+    scale = min(size / EM, limit / max(advance, 1)) if limit else size / EM
+    width = advance * scale
     if align == "middle":
-        x -= scale * width / 2
-    if align == "end":
-        x -= scale * width
+        x -= width / 2
+    elif align == "end":
+        x -= width
+    # Native text keeps labels and supporting copy compact on small screens.
+    if native:
+        return (
+            f'<text x="{x:g}" y="{y:g}" font-family="Arial,Helvetica,sans-serif" '
+            f'font-weight="700" font-size="{scale * EM * 0.94:.2f}" fill="{color}" '
+            f'textLength="{width:.2f}" lengthAdjust="spacingAndGlyphs">{escape(str(value))}</text>'
+        )
+    # Combine all glyphs in a display heading into one path.
+    pen = SVGPathPen(GLYPHS)
+    offset = 0.0
+    for shape in shapes:
+        shape.draw(TransformPen(pen, (1, 0, 0, 1, round(offset), 0)))
+        offset += shape.width + tracking * EM
     return (
-        f'<g transform="translate({x:.2f} {y}) scale({scale:.6f} {-scale:.6f})" '
-        f'fill="{color}" aria-label="{escape(str(value))}">{"".join(paths)}</g>'
+        f'<path transform="translate({x:.2f} {y}) scale({scale:.6f} {-scale:.6f})" '
+        f'fill="{color}" aria-label="{escape(str(value))}" d="{pen.getCommands()}"/>'
     )
 
 
@@ -76,10 +77,6 @@ def path(d, fill="none", stroke="none", width=1, opacity=1):
 
 def group(transform, body):
     return f'<g transform="{transform}">{body}</g>'
-
-
-def animate(body, kind="rise", delay=0):
-    return f'<g class="{kind}" style="animation-delay:{delay}ms">{body}</g>'
 
 
 def gradient(key, a, b, x=1, y=1):
@@ -121,30 +118,45 @@ def flower(x, y, size, color=PINK):
     return group(f"translate({x} {y}) scale({size / 64}) rotate(15)", petals + dot(0, 0, 13, INK))
 
 
-CSS = """
-@media (prefers-reduced-motion: no-preference) {
-  .rise,.pop,.sweep,.trace {transform-box:fill-box;transform-origin:center bottom;
-    animation:rise .85s cubic-bezier(.18,.8,.18,1) backwards}
-  .pop {transform-origin:center;animation-name:pop;animation-duration:1.25s}
-  .sweep {transform-origin:left;animation-name:sweep}
-  .trace {stroke-dasharray:1;animation-name:trace;animation-duration:1.25s}
-}
-@keyframes rise {from {transform:scaleY(.06)}}
-@keyframes pop {from {transform:scale(.4) rotate(-25deg)}}
-@keyframes sweep {from {transform:scaleX(.04)}}
-@keyframes trace {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
-"""
-
-
 def card(w, h, background, body, alt, defs="", radius=29):
     frame = rect(7, 7, w - 14, h - 14, "white", radius)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img">
 <title>{escape(alt)}</title>
 <defs><clipPath id="frame">{frame}</clipPath>{defs}</defs>
-<style>{CSS}</style>
 <g clip-path="url(#frame)">
 {rect(0, 0, w, h, background)}
 {body}
 </g>
 </svg>
 """
+
+
+def heatmap(values, top, step, height):
+    """One path per shade instead of a separate element for each day."""
+    peak = max(max(values), 1)
+    shades = [[] for _ in range(9)]
+    for i, count in enumerate(values):
+        level = 0 if not count else 1 + round(7 * (count / peak) ** 0.5)
+        x, y = 35 + round((i // 7) * 14.72), top + i % 7 * step
+        shades[level].append(f"M{x} {y}h12v{height}h-12Z")
+    return "".join(
+        f'<path opacity="{(0.1 if i == 0 else 0.2 + i / 10):.1f}" fill="{INK}" d="{"".join(cells)}"/>'
+        for i, cells in enumerate(shades)
+        if cells
+    )
+
+
+def pair(left, right, height, alt):
+    """The two contribution charts share one link, so deliver them as one image."""
+
+    def inner(svg, side):
+        body = svg[svg.index("<defs>") : svg.index("</svg>")]
+        return body.replace('id="frame"', f'id="{side}"').replace("url(#frame)", f"url(#{side})")
+
+    return (
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="900" height="{height}" '
+        f'viewBox="0 0 900 {height}" role="img"><title>{escape(alt)}</title>'
+        + inner(left, "totals")
+        + group("translate(450)", inner(right, "streak"))
+        + "</svg>\n"
+    )

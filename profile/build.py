@@ -1,6 +1,7 @@
 """Generate the root README and linked SVG assets from the public profile."""
 
 import argparse
+from hashlib import sha256
 from html import escape
 from xml.etree import ElementTree
 
@@ -10,40 +11,42 @@ import content
 import intro
 import portfolio
 from stats import LOGIN, load, summarize
-from svg import BASE, BLUE, LIME, MINT, ORANGE, PINK
+from svg import BASE, LIME, MINT, ORANGE, PINK
 
 GITHUB = f"https://github.com/{LOGIN}"
+ASSETS = f"https://raw.githubusercontent.com/{LOGIN}/{LOGIN}/main/profile/cards"
 REPOS = GITHUB + "?tab=repositories"
 
 
 def render(stats):
     files, tags = {}, []
 
-    def add(name, result, url=None, small=None):
+    def asset(filename, svg):
+        if filename in files:
+            raise ValueError(f"Duplicate asset {filename}")
+        files[filename] = svg
+        # Use the final image URL directly. Only changes to this SVG invalidate its cache.
+        version = sha256(svg.encode()).hexdigest()[:12]
+        return f"{ASSETS}/{filename}?v={version}"
+
+    def add(name, result, url, small=None):
         svg, alt = result
         root = ElementTree.fromstring(svg)
         if not alt or len(svg.encode()) > 150_000:
             raise ValueError(f"Invalid card {name}")
-        filename = f"{name}.svg"
-        if filename in files:
-            raise ValueError(f"Duplicate card {name}")
-        files[filename] = svg
-        width = {"900": "100%", "450": "50%", "300": "33.33%", "225": "25%"}[root.get("width")]
-        img = f'<img src="profile/cards/{filename}" width="{width}" alt="{escape(alt)}">'
+        src = asset(f"{name}.svg", svg)
+        width = {"900": "100%", "450": "50%", "225": "25%"}[root.get("width")]
+        img = f'<img src="{src}" width="{width}" alt="{escape(alt)}">'
         if small:
             mobile = small(alt)
             ElementTree.fromstring(mobile)
-            files[f"{name}-small.svg"] = mobile
-            img = (
-                f'<picture><source media="(max-width: 740px)" '
-                f'srcset="profile/cards/{name}-small.svg">{img}</picture>'
-            )
-        tags.append(f'<a href="{escape(url)}">{img}</a>' if url else img)
+            small_src = asset(f"{name}-small.svg", mobile)
+            img = f'<picture><source media="(max-width: 740px)" srcset="{small_src}">{img}</picture>'
+        tags.append(f'<a href="{escape(url)}">{img}</a>')
 
     add("hero", (intro.hero(content.INTRO), content.INTRO), content.SITE, lambda a: intro.hero(a, True))
     activity = GITHUB + "#js-contribution-activity-description"
-    add("totals", charts.totals(stats), activity, lambda a: compact.activity(stats, "totals", a))
-    add("streak", charts.streak(stats), activity, lambda a: compact.activity(stats, "streak", a))
+    add("activity", charts.activity(stats), activity, lambda a: compact.contributions(stats, a))
     add("languages", charts.languages(stats), REPOS, lambda a: compact.languages(stats, a))
     add(
         "projects",
@@ -52,7 +55,6 @@ def render(stats):
         lambda a: compact.activity(stats, "projects", a),
     )
     add("history", charts.history(stats), activity, lambda a: compact.activity(stats, "history", a))
-    add("paper", portfolio.research(), content.PAPER, compact.paper)
     add(
         "work",
         portfolio.timeline("Experience", content.WORK, LIME),
@@ -65,19 +67,6 @@ def render(stats):
         content.SITE + "/#education",
         lambda a: compact.timeline("Education", content.STUDY, MINT, a),
     )
-    add(
-        "featured",
-        portfolio.section("Featured projects", "View all on yudnata.tech"),
-        content.SITE + "/#projects",
-    )
-    palette = [LIME, BLUE, PINK, ORANGE, "#a790ff", MINT]
-    for (repo, *project), color in zip(content.PROJECTS, palette, strict=True):
-        add(
-            "project-" + repo.lower(),
-            portfolio.project(*project, color),
-            f"{GITHUB}/{repo}",
-            lambda a, p=project, c=color: compact.project(*p, c, a),
-        )
     add(
         "stack",
         portfolio.stack(content.STACK),

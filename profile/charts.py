@@ -8,13 +8,14 @@ from svg import (
     MILK,
     MINT,
     PINK,
-    animate,
     card,
     dot,
     flower,
     gradient,
     group,
+    heatmap,
     label,
+    pair,
     path,
     rect,
     rings,
@@ -22,6 +23,13 @@ from svg import (
     text,
     title,
 )
+
+
+def activity(s):
+    left, totals_alt = totals(s)
+    right, streak_alt = streak(s)
+    alt = f"{totals_alt} {streak_alt}"
+    return pair(left, right, 480, alt), alt
 
 
 def totals(s):
@@ -33,8 +41,8 @@ def totals(s):
     body = rings(420, 34, 32, 18, 8, MILK, 0.2)
     body += label(34, 51, f"GitHub  /  Since {min(s['years'])}", MILK)
     body += title(29, 156, f"{s['total']:,}", 129, MILK, 370)
-    body += title(35, 209, "total contributions", 33, MILK)
-    body += animate(spark(387, 169, 29, LIME), "pop", 130)
+    body += title(35, 209, "total contributions", 33, MILK, native=True)
+    body += spark(387, 169, 29, LIME)
     body += label(36, 250, f"By month  /  {year}", MILK)
     maximum = max(1, max(s["months"]))
     for i in range(12):
@@ -43,7 +51,7 @@ def totals(s):
         if i < len(s["months"]) and s["months"][i]:
             height = max(3, 62 * s["months"][i] / maximum)
             color = LIME if s["months"][i] == maximum else MILK
-            body += animate(rect(x, 325 - height, 25, height, color, 5), delay=i * 22)
+            body += rect(x, 325 - height, 25, height, color, 5)
         body += label(x + 12, 345, month_abbr[i + 1][0], MILK, 13, "middle")
     for x, caption, value in [(34, "Active days", s["active"]), (230, f"In {year}", s["years"][year])]:
         body += rect(x, 362, 186, 88, MILK, 16, 0.13)
@@ -57,7 +65,7 @@ def streak(s):
     body = label(34, 51, "Longest streak")
     body += title(29, 165, str(s["best"]), 145, limit=152)
     body += title(188, 129, "days", 40)
-    body += title(189, 163, "in a row", 25)
+    body += title(189, 163, "in a row", 25, native=True)
     active = sum(v > 0 for v in s["grid"]) / len(s["grid"])
     body += rings(361, 110, 50, 0, 1, INK, 0.24)
     body += (
@@ -65,20 +73,17 @@ def streak(s):
         f'transform="rotate(-90 361 110)" stroke-linecap="round" pathLength="100" '
         f'stroke-dasharray="{100 * active:.2f} 100"/>'
     )
-    body += title(361, 120, f"{active:.0%}", 30, align="middle")
+    body += title(361, 120, f"{active:.0%}", 30, align="middle", native=True)
     body += label(361, 191, "Active days", size=12, align="middle")
     alt += f" Active on {active:.0%} of days in this grid."
     body += label(35, 216, "Last 26 weeks")
-    peak = max(1, max(s["grid"]))
-    for i, value in enumerate(s["grid"]):
-        level = 0.1 if not value else 0.25 + 0.75 * (value / peak) ** 0.5
-        body += rect(35 + i // 7 * 14.72, 230 + i % 7 * 12, 12, 10, INK, 2, level)
+    body += heatmap(s["grid"], 230, 12, 10)
     body += label(35, 344, "All contributions by weekday", size=13)
     top = max(1, max(s["weekdays"]))
     for i, (day, value) in enumerate(zip(["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"], s["weekdays"])):
         h = 66 * value / top
         x = 35 + i * 55
-        body += animate(rect(x, 425 - h, 48, h, INK, 7, 1 if value == top else 0.28), delay=i * 50)
+        body += rect(x, 425 - h, 48, h, INK, 7, 1 if value == top else 0.28)
         body += label(x + 24, 447, day, INK, 14, "middle")
     return card(450, 480, "url(#lime)", body, alt, gradient("lime", "#c8f546", "#e0fa91")), alt
 
@@ -99,7 +104,7 @@ def languages(s):
     )
     body = dot(890, -45, 150, PINK)
     body += group("translate(704 79) rotate(-29)", rect(-86, -25, 172, 50, LIME, 25))
-    body += animate(spark(807, 112, 41), "pop")
+    body += spark(807, 112, 41)
     body += label(39, 51, f"Primary language of {total} public repos", MILK, 15)
     body += title(35, 145, name, 95, MILK, 457)
     body += title(504, 145, percent, 49, LIME, 105)
@@ -115,7 +120,7 @@ def languages(s):
         )
         body += dot(x + 5, 231, 6, colors[i])
         body += text(x + 20, 237, f"{short} {n / total:.0%}", 17, MILK, 700)
-    body += animate(bars, "sweep", 110)
+    body += bars
     return card(900, 273, "url(#violet)", body, alt, gradient("violet", "#743dff", "#4711f5")), alt
 
 
@@ -131,13 +136,13 @@ def projects(s):
     body += label(34, 51, "Public repositories")
     body += title(30, 145, str(s["repo_count"]), 108, limit=177)
     body += spark(399, 86, 29, INK)
-    body += title(207, 140, f"{s['stars']} stars", 30, limit=132)
-    body += title(35, 181, f"{len(s['languages'])} languages", 33)
+    body += title(207, 140, f"{s['stars']} stars", 30, limit=132, native=True)
+    body += title(35, 181, f"{len(s['languages'])} languages", 33, native=True)
     body += label(36, 231, "Recently updated")
     for i, repo in enumerate(recent):
         y = 245 + i * 42
         body += rect(34, y, 381, 37, INK, 9, 0.09)
-        body += title(46, y + 26, repo["name"], 22, limit=275)
+        body += title(46, y + 26, repo["name"], 22, limit=275, native=True)
         lang = (repo["primaryLanguage"] or {}).get("name", "")
         short = {"JavaScript": "JS", "TypeScript": "TS", "Jupyter Notebook": "Jupyter"}.get(lang, lang)
         body += label(402, y + 25, short[:8], size=13, align="end")
@@ -150,7 +155,7 @@ def history(s):
     alt = "GitHub contributions by year. " + ", ".join(f"{y} ({v:,})" for y, v in years) + "."
     body = label(34, 51, "Most active year")
     body += title(30, 145, str(year), 107, limit=300)
-    body += title(35, 181, f"{peak:,} contributions", 31)
+    body += title(35, 181, f"{peak:,} contributions", 31, native=True)
     body += flower(405, 43, 57, MILK)
     step = 315 / max(1, len(years) - 1)
     points = [
@@ -161,10 +166,7 @@ def history(s):
         body += path(f"M35 {y}H415", stroke=INK, opacity=0.15)
     line = "M" + " L".join(f"{x} {y}" for x, y in points)
     body += path(f"{line}V330H68Z", "url(#area)")
-    body += (
-        f'<path d="{line}" fill="none" stroke="{INK}" stroke-width="4" '
-        'class="trace" pathLength="1" stroke-linejoin="round"/>'
-    )
+    body += path(line, stroke=INK, width=4)
     for (x, y), (yr, value) in zip(points, years):
         body += dot(x, y, 6, INK)
         body += label(x, y - 14, f"{value:,}", size=15, align="middle")

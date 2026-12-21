@@ -16,7 +16,7 @@ class Images(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag in ("img", "source"):
-            self.cards.add((attrs.get("src") or attrs["srcset"]).split("/")[-1])
+            self.cards.add((attrs.get("src") or attrs["srcset"]).split("/")[-1].split("?")[0])
         if tag == "img":
             self.widths.append(float(attrs["width"].rstrip("%")))
             self.alt.append(attrs["alt"])
@@ -50,6 +50,10 @@ class TestProfile(unittest.TestCase):
         parser.feed(readme)
         self.assertEqual(parser.cards, files.keys())
         self.assertTrue(all(parser.alt))
+        self.assertEqual(len(parser.widths), 13)
+        self.assertNotIn("Featured projects", readme)
+        self.assertNotIn("Smart Campus Assistant", readme)
+        self.assertNotIn("@keyframes", "".join(files.values()))
         width = 0
         for n in parser.widths:
             width += n
