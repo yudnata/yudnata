@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="225" height="96" viewBox="0 0 225 96" role="img">
+<title>View CV</title>
+<defs><clipPath id="frame"><rect x="7" y="7" width="211" height="82" rx="23" fill="white" opacity="1"/></clipPath></defs>
+<style>
+@media (prefers-reduced-motion: no-preference) {
+  .rise,.pop,.sweep,.trace {transform-box:fill-box;transform-origin:center bottom;
+    animation:rise .85s cubic-bezier(.18,.8,.18,1) backwards}
+  .pop {transform-origin:center;animation-name:pop;animation-duration:1.25s}
+  .sweep {transform-origin:left;animation-name:sweep}
+  .trace {stroke-dasharray:1;animation-name:trace;animation-duration:1.25s}
+}
+@keyframes rise {from {transform:scaleY(.06)}}
+@keyframes pop {from {transform:scale(.4) rotate(-25deg)}}
+@keyframes sweep {from {transform:scaleX(.04)}}
+@keyframes trace {from {stroke-dashoffset:1} to {stroke-dashoffset:0}}
+</style>
+<g clip-path="url(#frame)">
+<rect x="0" y="0" width="225" height="96" rx="0" fill="#ff779c" opacity="1"/>
+<g transform="translate(22.00 61) scale(0.034000 -0.034000)" fill="#111112" aria-label="View CV"><path transform="translate(0)" d="M212 0 4 660H180L316 134H319L452 660H628L420 0Z"/><path transform="translate(630)" d="M36 0V528H198V0ZM116 566Q70 566 45.5 585.5Q21 605 21 642Q21 680 45.5 699.5Q70 719 116 719Q163 719 187.5 699.0Q212 679 212 642Q212 606 187.5 586.0Q163 566 116 566Z"/><path transform="translate(862)" d="M287 -14Q212 -14 161.5 7.5Q111 29 80.0 66.5Q49 104 35.5 152.0Q22 200 22 253Q22 310 36.5 362.0Q51 414 81.5 454.5Q112 495 160.5 518.5Q209 542 277 542Q345 542 393.5 518.5Q442 495 471.0 453.0Q500 411 508.5 356.0Q517 301 506 237L123 231V319L382 324L361 273Q367 319 359.5 350.5Q352 382 332.0 398.5Q312 415 277 415Q240 415 218.0 396.0Q196 377 187.0 342.5Q178 308 178 261Q178 180 205.0 143.0Q232 106 288 106Q312 106 328.0 112.0Q344 118 354.0 129.5Q364 141 368.0 157.5Q372 174 371 195L519 187Q522 154 512.5 119.0Q503 84 477.0 54.0Q451 24 404.5 5.0Q358 -14 287 -14Z"/><path transform="translate(1397)" d="M133 0 8 528H180L241 136H246L314 528H493L559 136H564L630 528H791L668 0H457L403 356H398L342 0Z"/><path transform="translate(2395)" d="M341 -14Q257 -14 197.0 13.0Q137 40 99.0 88.0Q61 136 43.5 197.5Q26 259 26 328Q26 399 44.0 462.0Q62 525 99.5 572.5Q137 620 196.0 647.0Q255 674 338 674Q410 674 462.0 653.5Q514 633 545.5 597.5Q577 562 589.0 516.0Q601 470 595 420L446 402Q448 445 435.5 476.0Q423 507 397.5 524.0Q372 541 333 541Q300 541 274.5 528.0Q249 515 231.5 489.0Q214 463 205.0 424.5Q196 386 196 335Q196 269 212.0 220.5Q228 172 261.0 145.5Q294 119 344 119Q390 119 416.5 140.0Q443 161 454.0 198.0Q465 235 461 281L614 268Q619 213 606.5 162.5Q594 112 561.5 72.0Q529 32 474.5 9.0Q420 -14 341 -14Z"/><path transform="translate(3024)" d="M212 0 4 660H180L316 134H319L452 660H628L420 0Z"/></g><g transform="translate(185 49) scale(1.15)"><path d="M-7 7 7-7M-6-7H7V6" fill="none" stroke="#111112" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="1"/></g>
+</g>
+</svg>
